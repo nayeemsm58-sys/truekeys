@@ -15,11 +15,118 @@
 
 Native keyboard & mouse controls for one console build of a game that PC hosts can run.
 
-> **Fork note (LMB & Tequila Native):** This fork of [FiveNine/truekeys](https://github.com/FiveNine/truekeys) adds compatibility fixes for **LMB (Moonshot `larp.exe`)** and **Tequila Native (`tequila.exe`)**:
-> - Reads the live PE import directory from the header whenever present (both LMB and Tequila Native).
-> - Guards standalone `.asi` builds against double-hooking when `amd_fidelityfx_loader_xbox.dll` is also loaded.
-> - Accepts 5-byte `0xE9` jump prologues on `LOCK_ENTER` so the trigger pressure meter works on LMB & Tequila.
-> - Builds `truekeys.asi` automatically via GitHub Actions (`--features asi` / `--features moonshot`).
+> **Fork note (LMB Native & Tequila Native):** This fork of [FiveNine/truekeys](https://github.com/FiveNine/truekeys) adds full compatibility and ready-to-install `.asi` release builds for **LMB Native (Moonshot `larp.exe`)** and **Tequila Native (`tequila.exe`)**:
+> - Reads the live PE import directory directly from the header whenever present (both LMB Native and Tequila Native).
+> - Guards standalone `.asi` builds against double-hooking if `amd_fidelityfx_loader_xbox.dll` is also present.
+> - Accepts 5-byte `0xE9` jump prologues on `LOCK_ENTER` so the trigger pressure meter works on both LMB and Tequila.
+> - Packages a ready-to-extract `truekeys-lmb-tequila-asi.zip` automatically in [Releases](https://github.com/nayeemsm58-sys/truekeys/releases) and GitHub Actions.
+
+## LMB Native & Tequila Native Setup Guide
+
+### Step 1: Download from Releases
+Go to [**Releases**](https://github.com/nayeemsm58-sys/truekeys/releases) (or the latest green run in [**Actions**](https://github.com/nayeemsm58-sys/truekeys/actions)) and download:
+1. **`truekeys-lmb-tequila-asi.zip`** — contains `mods/truekeys.asi`, `input_icons_truekeys.gfx` (keycap prompts), and `truekeys.ini` (default bindings).
+2. *(Optional, recommended for easy key rebinding)* **`truekeys-<version>-windows.zip`** — contains `truekeys.exe` (the visual Bindings & Settings editor).
+
+---
+
+### Step 2A: Install on LMB Native (`larp.exe` / Moonshot)
+1. **Extract** `truekeys-lmb-tequila-asi.zip`.
+2. Copy **`mods/truekeys.asi`** into your LMB `mods\` folder (next to `larp.exe` / ViceHook ASI loader).
+3. Copy **`input_icons_truekeys.gfx`** and **`truekeys.ini`** into your **game data folder** (the folder pointed to by `LARP_GAME_DIR`, `larp-game-dir.txt`, or `native-vi-game-dir.txt` — or directly next to `larp.exe` if running from the same directory).
+4. Make sure any **conflicting host keyboard/mouse emulation** is disabled so inputs don't double-fire.
+5. **Do not** also install `amd_fidelityfx_loader_xbox.dll` stand-in at the same time (if left over from an older install, remove/uninstall it first — though `truekeys.asi` also guards against double-hooking).
+6. Launch the game via `larp.exe` as usual. Check `truekeys-status.txt` in the game folder to confirm `truekeys.ini` loaded cleanly.
+
+---
+
+### Step 2B: Install on Tequila Native (`tequila.exe`)
+1. **Extract** `truekeys-lmb-tequila-asi.zip`.
+2. Copy **`mods/truekeys.asi`** into your Tequila Native **`mods\`** (or ASI loader) folder so the loader loads `truekeys.asi` at startup.
+3. Copy **`input_icons_truekeys.gfx`** and **`truekeys.ini`** into the **game folder** (next to `tequila.exe` / the game executable).
+4. If Tequila has its own built-in keyboard/mouse controller-emulation toggle, turn it off (or set `host_pad = ignore` in `truekeys.ini`) so only TrueKeys handles keyboard & mouse.
+5. Launch `tequila.exe`. Live PE import resolution and the `LOCK_ENTER` trigger pressure meter patch apply automatically — no extra flags needed.
+
+---
+
+### Step 3: How to Change Keybindings, Mouse & Settings
+
+#### Option A — Visual GUI Editor (`truekeys.exe`, easiest)
+1. Download & **Extract All** from `truekeys-<version>-windows.zip` (keep `truekeys.exe` and `truekeys.dll` in the same folder).
+2. Run `truekeys.exe`, click **Browse…**, and pick your **game folder** (the folder containing `truekeys.ini`).
+   *(For LMB/Tequila Native you do **not** need to click Install on the Install tab if you already copied `mods/truekeys.asi` — go straight to the **Bindings** and **Settings** tabs!)*
+3. **Bindings tab:**
+   - Pick a player state on the left (**On foot**, **Aiming**, **Car**, **Motorbike**, **Heli**, **Plane**, **Menus**, **Map**, etc.).
+   - Click any key → click **Change key** → press your new key, **or drag one key onto another to swap**.
+   - Click **Save** (automatically backs up the old `truekeys.ini`).
+   - **Live reload:** Normal section changes apply **in-game within 1 second** without restarting! Changes to `[native]` keys are queued and written automatically once the game closes.
+4. **Presets & Settings tab:**
+   - Save/switch binding presets (even mid-game via hotkey like `Alt+F2`).
+   - Adjust mouse sensitivity, aiming/vehicle multipliers, trigger pressure meter, backups, language, and run logging.
+
+#### Option B — Edit `truekeys.ini` Manually (Notepad / VS Code)
+Open `truekeys.ini` in your game folder and save — changes reload **live within 1 second** (check `truekeys-status.txt` to verify zero syntax errors).
+
+**1. Mouse & Camera (`[mouse]` section):**
+```ini
+[mouse]
+camera = native             # native (1:1 raw look), direct, look, or off
+sensitivity = 1.0           # general mouse speed
+aim_sensitivity = 0.7       # multiplier while aiming (Mouse2 held)
+vehicle_sensitivity = 1.0   # multiplier inside vehicles
+vertical_sensitivity = 1.0  # vertical vs horizontal ratio
+invert_y = false            # true to invert vertical look
+zoom_scale = true           # slower sensitivity when scoped/zoomed
+wheel_sensitivity = 1.0     # weapon wheel / lockpick pointer speed
+no_coast = false            # set true if host injects stick drift/ramp
+vehicle_auto_center = off   # off, on, or auto (re-centers after 1.5s idle)
+menu_hover = true           # hover highlights menu items
+menu_click_on_item = true   # left-click activates hovered menu item
+menu_cursor = true          # show Windows cursor in menus/map
+confine_cursor = true       # keep cursor inside game window (Alt+Tab frees it)
+```
+
+**2. General Options (`[options]` section):**
+```ini
+[options]
+aim_key = Mouse2            # key that activates the [aim] layer on foot
+tap_ms = 120                # tap duration (ms)
+hold_ms = 220               # hold threshold (ms) for short: vs hold: bindings
+pressure_key = LAlt         # trigger pressure meter key (leave blank to disable)
+pressure_note = on          # show/hide startup pressure-key reminder
+pressure_counts = 500       # mouse movement from 0% to 100% pressure (lower = faster)
+host_pad = auto             # auto (keyboard + controller), ignore (K&M only), keep
+overlay_key =               # optional key to free mouse cursor for mod menus/overlays
+map_pan_speed = 300         # WASD map pan speed (px/sec)
+map_drag_invert = off       # flip map drag direction (on/off)
+map_wheel_invert = off      # flip map zoom wheel direction (on/off)
+log = off                   # set to on to generate truekeys.log & truekeys-run<N>.log
+```
+
+**3. Rebinding Keys (`[native]` & state sections like `[foot]`, `[aim]`, `[car]`, `[menu]`):**
+- Format: `Key = ACTION` (e.g., `Space = JUMP`, `R = RELOAD`, `Mouse1 = ATTACK`).
+- Modifiers supported: `tap:ACTION`, `short:ACTION`, `hold:ACTION`, `key:OtherKey`, `weapon:1..6`, `weapon:next`, `weapon:prev`.
+- Unbind a key in a state by leaving the right side blank: `Key =`.
+- **Important:** Keys under `[native]` require restarting the game to take effect; all other sections live-reload within 1 second.
+
+---
+
+### Step 4: Troubleshooting & Uninstall
+- **TrueKeys didn't load?** Set `log = on` under `[options]` in `truekeys.ini`, run the game once, and inspect `truekeys.log` and `truekeys-run1.log` in the game folder.
+- **Double inputs / camera fighting?** Turn off your host's built-in M&K emulation and set `host_pad = ignore` in `truekeys.ini`.
+- **Missing keyboard icons (controller icons still showing)?** Confirm `input_icons_truekeys.gfx` is in the same folder as `truekeys.ini` (the game folder).
+- **Clean Uninstall:** Simply delete `mods/truekeys.asi`, `input_icons_truekeys.gfx`, `truekeys.ini`, and any `truekeys*.log` / `truekeys-status.txt` files.
+
+---
+
+### Building `truekeys.asi` Yourself (Optional)
+```bash
+cargo build --release -p truekeys-runtime --features asi --target-dir target/asi
+# (or --features moonshot, which aliases asi)
+# Copy target/asi/x86_64-pc-windows-msvc/release/truekeys_runtime.dll -> mods/truekeys.asi
+```
+
+---
 
 **Installer language:** The installer and bindings editor default to English. In **Settings →
 Language**, choose **简体中文** or **Português (BR, parcial)**. Brazilian Portuguese covers the main
@@ -30,7 +137,7 @@ Chinese text uses a locally installed CJK font. No fonts are bundled with the Wi
 
 ## Install
 
-1. Download from [Releases](https://github.com/FiveNine/truekeys/releases):
+1. Download from [Releases](https://github.com/nayeemsm58-sys/truekeys/releases):
    - **Windows:** `truekeys-<version>-windows.zip`. **Extract all of it** to a folder (right-click →
      *Extract All…*): `truekeys.exe` needs `truekeys.dll` next to it, and running it from inside the
      zip doesn't bring that along.

@@ -3,6 +3,7 @@ name: build
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -37,8 +38,21 @@ jobs:
           cargo build --release --target x86_64-unknown-linux-gnu
       - name: Package
         run: |
-          mkdir -p dist/truekeys/patcher dist/installer dist/asi
-          cp target/asi/x86_64-pc-windows-msvc/release/truekeys_runtime.dll dist/asi/truekeys.asi
+          mkdir -p dist/truekeys/patcher dist/installer dist/asi/mods
+          cp target/asi/x86_64-pc-windows-msvc/release/truekeys_runtime.dll dist/asi/mods/truekeys.asi
+          cp out/input_icons_truekeys.gfx config/truekeys.ini dist/asi/
+          cp LICENSE dist/asi/LICENSE.txt
+          cp THIRD-PARTY.md dist/asi/THIRD-PARTY.txt
+          cat << 'EOF' > dist/asi/README-LMB-TEQUILA.txt
+          truekeys — LMB Native (larp.exe) & Tequila Native (tequila.exe) Pack
+          =====================================================================
+          1. Copy mods/truekeys.asi into your host's mods/ (ASI loader) folder.
+          2. Copy input_icons_truekeys.gfx and truekeys.ini into your game folder.
+          3. Do NOT also install amd_fidelityfx_loader_xbox.dll stand-in beside it.
+          4. Edit truekeys.ini (or use truekeys.exe Bindings tab) to customize keys & mouse.
+          Full guide: https://github.com/nayeemsm58-sys/truekeys#lmb-native--tequila-native-setup-guide
+          EOF
+          (cd dist/asi && zip -9 -r ../truekeys-lmb-tequila-asi.zip .)
           cp target/x86_64-pc-windows-msvc/release/truekeys_runtime.dll out/input_icons_truekeys.gfx config/truekeys.ini dist/truekeys/
           cp patcher/truekeys_patch.py patcher/ini_upgrade.py dist/truekeys/patcher/
           cp -r config/previous dist/truekeys/previous
@@ -56,7 +70,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: truekeys-asi-lmb-tequila
-          path: dist/asi/truekeys.asi
+          path: dist/truekeys-lmb-tequila-asi.zip
       # What the Windows installer carries, built once here.
       - uses: actions/upload-artifact@v4
         with:
@@ -110,11 +124,16 @@ jobs:
         with:
           name: installers
           path: artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: truekeys-asi-lmb-tequila
+          path: artifacts
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
             artifacts/truekeys-*-windows.zip
+            artifacts/truekeys-lmb-tequila-asi.zip
             artifacts/truekeys
             artifacts/LICENSE.txt
             artifacts/THIRD-PARTY.txt
