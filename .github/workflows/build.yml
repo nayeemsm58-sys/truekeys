@@ -27,6 +27,7 @@ jobs:
           cargo build --release
           cargo build --release -p truekeys-runtime --features standin --target-dir target/standin
           cargo build --release -p truekeys-runtime --features pengvin --target-dir target/pengvin
+          cargo build --release -p truekeys-runtime --features asi --target-dir target/asi
       - name: Icon library
         run: python3 tools/build_icon_library.py
       - name: Installer (Linux)
@@ -36,7 +37,8 @@ jobs:
           cargo build --release --target x86_64-unknown-linux-gnu
       - name: Package
         run: |
-          mkdir -p dist/truekeys/patcher dist/installer
+          mkdir -p dist/truekeys/patcher dist/installer dist/asi
+          cp target/asi/x86_64-pc-windows-msvc/release/truekeys_runtime.dll dist/asi/truekeys.asi
           cp target/x86_64-pc-windows-msvc/release/truekeys_runtime.dll out/input_icons_truekeys.gfx config/truekeys.ini dist/truekeys/
           cp patcher/truekeys_patch.py patcher/ini_upgrade.py dist/truekeys/patcher/
           cp -r config/previous dist/truekeys/previous
@@ -51,6 +53,10 @@ jobs:
         with:
           name: installer-linux
           path: dist/installer/truekeys
+      - uses: actions/upload-artifact@v4
+        with:
+          name: truekeys-asi-lmb-tequila
+          path: dist/asi/truekeys.asi
       # What the Windows installer carries, built once here.
       - uses: actions/upload-artifact@v4
         with:

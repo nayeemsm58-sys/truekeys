@@ -15,6 +15,12 @@
 
 Native keyboard & mouse controls for one console build of a game that PC hosts can run.
 
+> **Fork note (LMB & Tequila Native):** This fork of [FiveNine/truekeys](https://github.com/FiveNine/truekeys) adds compatibility fixes for **LMB (Moonshot `larp.exe`)** and **Tequila Native (`tequila.exe`)**:
+> - Reads the live PE import directory from the header whenever present (both LMB and Tequila Native).
+> - Guards standalone `.asi` builds against double-hooking when `amd_fidelityfx_loader_xbox.dll` is also loaded.
+> - Accepts 5-byte `0xE9` jump prologues on `LOCK_ENTER` so the trigger pressure meter works on LMB & Tequila.
+> - Builds `truekeys.asi` automatically via GitHub Actions (`--features asi` / `--features moonshot`).
+
 **Installer language:** The installer and bindings editor default to English. In **Settings →
 Language**, choose **简体中文** or **Português (BR, parcial)**. Brazilian Portuguese covers the main
 controls and a first set of action descriptions. Untranslated text stays in English.

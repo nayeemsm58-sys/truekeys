@@ -219,7 +219,7 @@ fn prologues_match(base: usize) -> Option<usize> {
     PROLOGUES.iter().position(|(rva, bytes)| {
         // SAFETY: the supported image's code, mapped at `base`.
         let have = unsafe { core::slice::from_raw_parts((base + rva) as *const u8, bytes.len()) };
-        have != bytes && !(*rva == LOCK_ENTER && lmb_lock(base))
+        have != bytes && !(*rva == LOCK_ENTER && (lmb_lock(base) || (have[0] == 0xE9 && have[5..] == bytes[5..])))
     })
 }
 
